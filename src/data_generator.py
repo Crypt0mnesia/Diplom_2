@@ -21,7 +21,3 @@ def generate_user_data():
         "name": generate_random_string(8)
     }
 
-
-def get_ingredients_from_api(order_api):
-    response = order_api.get_ingredients()
-    return response

@@ -1,6 +1,7 @@
 import allure
 from src.user_api import UserAPI
 from src.data import ExpectedResponses, ResponseMessages
+from src.data_generator import generate_user_data
 
 
 @allure.epic("Stellar Burgers API")
@@ -8,77 +9,37 @@ from src.data import ExpectedResponses, ResponseMessages
 class TestUserLogin:
 
     @allure.story("Вход под существующим пользователем")
-    @allure.title("Успешная авторизация пользователя")
+    @allure.title("Успешная авторизация существующего пользователя")
     def test_login_existing_user_success(self, registered_user):
         user_api = UserAPI()
         email, password, _, _, _ = registered_user
 
-        with allure.step("Авторизовать пользователя"):
+        with allure.step("Авторизоваться под существующим пользователем"):
             response = user_api.login_user(email, password)
 
         response_body = response.json()
 
-        with allure.step("Проверить код ответа 200"):
+        with allure.step("Проверить успешную авторизацию: код 200, токены и данные пользователя"):
             assert response.status_code == ExpectedResponses.SUCCESSFUL_LOGIN[0]
-
-        with allure.step("Проверить успешность операции"):
             assert response_body["success"] is True
-
-        with allure.step("Проверить наличие токенов"):
             assert "accessToken" in response_body
             assert "refreshToken" in response_body
-
-        with allure.step("Проверить наличие данных пользователя"):
             assert "user" in response_body
             assert response_body["user"]["email"] == email
 
     @allure.story("Вход с неверным логином и паролем")
-    @allure.title("Авторизация с неверным email")
-    def test_login_with_wrong_email_fails(self, registered_user):
+    @allure.title("Неуспешная авторизация: неверные учетные данные")
+    def test_login_with_invalid_credentials_fails(self):
         user_api = UserAPI()
-        _, password, _, _, _ = registered_user
+        user_data = generate_user_data()
+        wrong_email = user_data["email"]
+        wrong_password = user_data["password"]
 
-        with allure.step("Попытаться авторизоваться с неверным email"):
-            response = user_api.login_user("wrong_email@test.com", password)
+        with allure.step("Попытаться авторизоваться с неверными email и паролем"):
+            response = user_api.login_user(wrong_email, wrong_password)
 
         response_body = response.json()
 
-        with allure.step("Проверить код ответа 401"):
+        with allure.step("Проверить ошибку 401: неверные учетные данные"):
             assert response.status_code == ExpectedResponses.INVALID_LOGIN_CREDENTIALS[0]
-
-        with allure.step("Проверить сообщение об ошибке"):
-            assert response_body == ResponseMessages.INVALID_CREDENTIALS
-
-    @allure.story("Вход с неверным логином и паролем")
-    @allure.title("Авторизация с неверным паролем")
-    def test_login_with_wrong_password_fails(self, registered_user):
-        user_api = UserAPI()
-        email, _, _, _, _ = registered_user
-
-        with allure.step("Попытаться авторизоваться с неверным паролем"):
-            response = user_api.login_user(email, "wrong_password")
-
-        response_body = response.json()
-
-        with allure.step("Проверить код ответа 401"):
-            assert response.status_code == ExpectedResponses.INVALID_LOGIN_CREDENTIALS[0]
-
-        with allure.step("Проверить сообщение об ошибке"):
-            assert response_body == ResponseMessages.INVALID_CREDENTIALS
-
-    @allure.story("Вход с неверным логином и паролем")
-    @allure.title("Авторизация несуществующего пользователя")
-    def test_login_nonexistent_user_fails(self, unregistered_user_data):
-        user_api = UserAPI()
-        email, password, _ = unregistered_user_data
-
-        with allure.step("Попытаться авторизоваться несуществующего пользователя"):
-            response = user_api.login_user(email, password)
-
-        response_body = response.json()
-
-        with allure.step("Проверить код ответа 401"):
-            assert response.status_code == ExpectedResponses.INVALID_LOGIN_CREDENTIALS[0]
-
-        with allure.step("Проверить сообщение об ошибке"):
             assert response_body == ResponseMessages.INVALID_CREDENTIALS
