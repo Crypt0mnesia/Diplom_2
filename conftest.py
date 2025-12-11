@@ -20,7 +20,6 @@ def registered_user():
 
     yield email, password, name, access_token, refresh_token
 
-    if refresh_token:
-        user_api.logout_user(refresh_token)
+    user_api.logout_user(refresh_token)
 
 

@@ -37,7 +37,7 @@ class TestOrderCreation:
 
         response_body = response.json()
 
-        with allure.step("Проверить ответ сервера (особенность тестового стенда - 200 без авторизации)"):
+        with allure.step("Проверить успешное создание заказа без авторизации"):
             assert response.status_code == ExpectedResponses.SUCCESSFUL_ORDER_CREATION[0]
             assert response_body["success"] is True
             assert "name" in response_body
@@ -51,7 +51,7 @@ class TestOrderCreation:
         _, _, _, access_token, _ = registered_user
         order_api.set_auth_token(access_token)
 
-        with allure.step("Создать заказ с одним валидным ингредиентом"):
+        with allure.step("Создать заказ с одним ингредиентом - булка"):
             response = order_api.create_order([TestData.TEST_INGREDIENT_IDS[0]])
 
         response_body = response.json()
